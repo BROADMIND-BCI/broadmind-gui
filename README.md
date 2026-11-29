@@ -41,7 +41,7 @@ rather than pretending to cover every board and platform.
 
 | Change | Detail |
 |---|---|
-| Cyton-only interface | The Ganglion is no longer offered: no source entry, no panels, no impedance widget. Its BLE scanner is gone too - on macOS it raised a Bluetooth permission prompt for a source we do not support. |
+| USB board only | Only the wired USB path is offered: no wireless source entry, no wireless panels and no wireless impedance widget. The BLE scanner is gone too - on macOS it raised a Bluetooth permission prompt for a source this build does not support. |
 | BrainFlow 5.10.0 -> 5.13.3 | Brings the upstream Cyton fixes: impedance-check board configuration, analog-read values, and impedance accuracy at low resistances. |
 | Smoother traces | The dongle delivers samples in bursts (~4 every 16 ms); the display used to jump with each burst. A buffer-layer pacer now releases samples at the nominal 250 Hz rate. Recordings are untouched - the logger writes the board's frames directly. |
 | Readable controls | Auto-connect is no longer ink-on-ink, and the output-format button says BROADMIND. |
@@ -241,7 +241,7 @@ To build the standalone bundle yourself: `tools/build-standalone.sh` (see
 - **macOS 13 or later, Apple Silicon only.** The bundled runtime is arm64; Intel Macs cannot run it.
 - Windows and Linux run from source with Processing, as upstream does, but they are not packaged or
   tested by us.
-- The wireless (Ganglion/BLE) path is not supported in this build.
+- The wireless (BLE) path is not supported in this build.
 
 OpenGL acceleration is required.
 
