@@ -90,11 +90,33 @@ compare against that tag before debugging.
 | **Deleting a release too early** | cached taps still point at the old tag → `curl: (56) 404` | keep the previous release for one cycle |
 | **Asset name mismatch** | release asset named `…-alpha.dmg` while the cask expects `…-0.3.0.dmg` | always upload as `BROADMIND-GUI-<version>.dmg` |
 | **Leftover build copies** | `dist/`, `dmg-stage/`, downloaded DMGs pile up as "multiple apps" | one app, in `/Applications`; repo keeps no binaries |
+| **Staged content inside the deploy tree** | anything placed under `broadmind-apple/` is published by the *next* deploy of any kind — `build/deploy_site.py` ships the whole tree, so a post "scheduled for 1 December" went live on 26 November when a routine full deploy ran | keep embargoed files **outside** the tree (a `staged/` directory excluded from the tar, or a branch), and publish them deliberately on the day |
 | **Per-URL Cloudflare purge** | returns success but the edge keeps serving old HTML | always full purge |
 | **SSH relay flakiness** | long uploads truncate silently (`tar: Write error`) | upload to a side directory, verify sizes, then swap |
 | **Repo recreated 24 Nov** | default branch is `main`, history squashed, fork link dropped | push to `main`; the fork lineage lives only in `PROVENANCE.md` |
 
-## 6. Current state (2026-11-27)
+## 6. Staged content and embargoes
+
+The website has **no scheduler and no draft state**. `build/deploy_site.py` tars the entire
+`broadmind-apple/` directory and unpacks it on the server, so *any* file sitting in that tree is
+public the next time anyone deploys for any reason.
+
+That is not theory: the GUI announcement post was written on 17 November and intended for
+1 December. A routine full deploy on **26 November 01:45** shipped it — along with the blog index
+card that points at it — three days early.
+
+**Rule**
+
+1. Work that must not be public yet lives **outside** `broadmind-apple/` — e.g.
+   `broadmind-staged/<date>/…` — and is copied into the tree only on its publication day.
+2. If it has to live in the tree (for local preview), deploy with an explicit file list
+   (`tar -czf - <specific paths>`) rather than the whole-tree script.
+3. Never use a scheduled task as the "publisher" for something already sitting in the deploy tree —
+   the task would only re-upload files that are already live, and cannot hold anything back.
+4. When a date matters, the publish step is a **selective upload of named files**, then a purge, then
+   a live check.
+
+## 7. Current state (2026-11-27)
 
 - Release `v0.3.0-alpha.1` — Latest, asset 398,838,690 B, sha `dfb1b872…`
 - Cask `0.3.0` in both repo and tap, pointing at the alpha tag
